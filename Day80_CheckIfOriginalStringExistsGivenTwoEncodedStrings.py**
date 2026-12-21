@@ -1,0 +1,61 @@
+class Solution(object):
+    def possiblyEquals(self, s1, s2):
+        """
+        :type s1: str
+        :type s2: str
+        :rtype: bool
+        """
+        def get_possible_lengths(digit_str):
+            res = set([int(digit_str)])
+            for k in range(1, len(digit_str)):
+                left_vals = get_possible_lengths(digit_str[:k])
+                right_vals = get_possible_lengths(digit_str[k:])
+                for l in left_vals:
+                    for r in right_vals:
+                        res.add(l + r)
+            return res
+
+        memo = {}
+
+        def dfs(i, j, diff):
+            state = (i, j, diff)
+            if state in memo:
+                return memo[state]
+
+            if i == len(s1) and j == len(s2):
+                return diff == 0
+
+            ans = False
+
+            # Case 1: s1[i] starts a sequence of digits
+            if i < len(s1) and s1[i].isdigit():
+                end = i
+                while end < len(s1) and s1[end].isdigit():
+                    end += 1
+                for val in get_possible_lengths(s1[i:end]):
+                    if dfs(end, j, diff + val):
+                        ans = True
+                        break
+
+            # Case 2: s2[j] starts a sequence of digits
+            elif j < len(s2) and s2[j].isdigit():
+                end = j
+                while end < len(s2) and s2[end].isdigit():
+                    end += 1
+                for val in get_possible_lengths(s2[j:end]):
+                    if dfs(i, end, diff - val):
+                        ans = True
+                        break
+
+            # Case 3: Consume pending wildcards or match letters directly
+            elif diff > 0 and j < len(s2):
+                ans = dfs(i, j + 1, diff - 1)
+            elif diff < 0 and i < len(s1):
+                ans = dfs(i + 1, j, diff + 1)
+            elif diff == 0 and i < len(s1) and j < len(s2) and s1[i] == s2[j]:
+                ans = dfs(i + 1, j + 1, 0)
+
+            memo[state] = ans
+            return ans
+
+        return dfs(0, 0, 0)
