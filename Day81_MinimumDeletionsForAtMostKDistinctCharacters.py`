@@ -1,0 +1,22 @@
+from collections import Counter
+
+class Solution(object):
+    def minDeletion(self, s, k):
+        """
+        :type s: str
+        :type k: int
+        :rtype: int
+        """
+        # Count the frequency of each character in s
+        freq = list(Counter(s).values())
+        
+        # If distinct characters are already <= k, no deletions needed
+        if len(freq) <= k:
+            return 0
+            
+        # Sort frequencies in ascending order
+        freq.sort()
+        
+        # Sum the smallest (len(freq) - k) frequencies
+        deletions_needed = len(freq) - k
+        return sum(freq[:deletions_needed])
